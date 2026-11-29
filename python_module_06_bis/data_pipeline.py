@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
-from typing import Any
+from typing import Any, Protocol
+import json
 
 
 class DataProcessor(ABC):
@@ -110,6 +111,11 @@ class LogProcessor(DataProcessor):
             self._total_ingested += 1
 
 
+class  ExportPlugin(Protocol):
+    def process_output(self, data: list[tuple[int, str]]) -> None:
+        ...
+
+
 class DataStream:
     def __init__(self):
         self._processors: list[DataProcessor] = []
@@ -146,11 +152,45 @@ class DataStream:
             print(f" pending data: {len(processor._data)}")
     
     def output_pipeline(self, nb: int, plugin: ExportPlugin) -> None:
+        if nb < 0:
+            raise ValueError("Number of outputs cannot be negative")
+
+        write_data: list[tuple[int, str]] = []
+
+        for processor in self._processors:
+            for _ in range(nb):
+                if not processor._data:
+                    break
+
+                write_data.append(processor.output())
+        plugin.process_output(write_data)
 
 
-class  ExportPlugin(Protocol):
+class CSVExportPlugin:
     def process_output(self, data: list[tuple[int, str]]) -> None:
+        print("\n== CSV Export ==")
+        lines = ["rank,data"]
 
+        for rank, value in data:
+            escaped_value = value.replace('"', '""')
+            lines.append(f'{rank},"{escaped_value}"')
+
+        csv_output = "\n".join(lines)
+        print(csv_output)
+
+
+class  JSONExportPlugin:
+    def process_output(self, data: list[tuple[int, str]]) -> None:
+        print("\n== JSON Export ==")
+        json_output = json.dumps(
+            [
+                {"rank": rank, "data": value}
+                for rank, value in data
+            ],
+            ensure_ascii=False,
+            indent=4
+        )
+        print(json_output)
 
 
 if __name__ == "__main__":
@@ -185,14 +225,16 @@ if __name__ == "__main__":
     print()
     stream.print_processors_stats()
 
-    print("\n== Consuming Processor Data ==")
+    # CSV export
+    csv_plugin = CSVExportPlugin()
+    stream.output_pipeline(2, csv_plugin)
 
-    for processor in stream._processors:
-        print(f"\n{processor.__class__.__name__}:")
+    print()
+    stream.print_processors_stats()
 
-        while processor._data:
-            rank, result = processor.output()
-            print(f"  Rank {rank}: {result}")
+    # JSON export consumes the remaining data
+    json_plugin = JSONExportPlugin()
+    stream.output_pipeline(10, json_plugin)
 
     print()
     stream.print_processors_stats()
