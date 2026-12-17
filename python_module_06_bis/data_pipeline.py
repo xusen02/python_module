@@ -111,7 +111,7 @@ class LogProcessor(DataProcessor):
             self._total_ingested += 1
 
 
-class  ExportPlugin(Protocol):
+class ExportPlugin(Protocol):
     def process_output(self, data: list[tuple[int, str]]) -> None:
         ...
 
@@ -150,7 +150,7 @@ class DataStream:
             print(f" Total ingested: {processor._total_ingested}")
             print(f" Total ouput: {processor._total_output}")
             print(f" pending data: {len(processor._data)}")
-    
+
     def output_pipeline(self, nb: int, plugin: ExportPlugin) -> None:
         if nb < 0:
             raise ValueError("Number of outputs cannot be negative")
@@ -169,7 +169,7 @@ class DataStream:
 class CSVExportPlugin:
     def process_output(self, data: list[tuple[int, str]]) -> None:
         print("\n== CSV Export ==")
-        lines = ["rank,data"]
+        lines = []
 
         for rank, value in data:
             escaped_value = value.replace('"', '""')
@@ -179,7 +179,7 @@ class CSVExportPlugin:
         print(csv_output)
 
 
-class  JSONExportPlugin:
+class JSONExportPlugin:
     def process_output(self, data: list[tuple[int, str]]) -> None:
         print("\n== JSON Export ==")
         json_output = json.dumps(
@@ -187,8 +187,6 @@ class  JSONExportPlugin:
                 {"rank": rank, "data": value}
                 for rank, value in data
             ],
-            ensure_ascii=False,
-            indent=4
         )
         print(json_output)
 

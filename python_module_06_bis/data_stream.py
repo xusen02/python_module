@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
-from typing import Any, Protocol
+from typing import Any
+
 
 class DataProcessor(ABC):
     def __init__(self):
