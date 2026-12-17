@@ -4,7 +4,7 @@ def main() -> None:
     print("Test import now - THIS WILL RAISE AN UNCAUGHT EXCEPTION")
 
     import alchemy.grimoire
-    alchemy.grimoire.dark_spell_record('awatakatawa', 'frog, 42 and pp')
+    alchemy.grimoire.dark_spell_record('darksouls', 'frog, and abubaka')
 
 
 if __name__ == "__main__":

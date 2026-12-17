@@ -44,7 +44,7 @@ def display_laboratory_status() -> None:
         print("Every reagent you install here leaks into the whole system.")
         print()
         print("To seal the laboratory, run:")
-        print("python3 -m venv lab_env")
+        print("python3 -m virtualenv lab_env")
         print("source lab_env/bin/activate # On Unix")
         print("lab_env\\Scripts\\activate # On Windows")
         print()
